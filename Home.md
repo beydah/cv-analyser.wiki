@@ -1,203 +1,112 @@
-# CV Analyser - Wiki
+# CV Analyser Knowledge Base (WIKI)
 
-## Table of Contents
-1. [Overview](#overview)
-2. [Features](#features)
-3. [Installation Guide](#installation-guide)
-4. [User Guide](#user-guide)
-5. [Technical Documentation](#technical-documentation)
-6. [Database Schema](#database-schema)
-7. [API Reference](#api-reference)
-8. [Troubleshooting](#troubleshooting)
-9. [FAQ](#frequently-asked-questions)
-10. [Contributing](#contributing)
-11. [License](#license)
+Welcome to the CV Analyser Wiki! This document serves as a comprehensive knowledge base for developers, contributors, and curious users.
 
-## Overview
+## 📖 Table of Contents
 
-CV Analyser is a Windows desktop application designed to streamline the recruitment process by automatically analyzing and ranking CVs based on keyword matching and relevance scoring. It helps HR professionals and recruiters efficiently filter through large numbers of resumes to identify the most suitable candidates.
+1. [Project Overview](#project-overview)
+2. [Architectural Principles](#architectural-principles)
+3. [Backend Deep Dive](#backend-deep-dive)
+4. [Frontend Design System](#frontend-design-system)
+5. [Database Schema](#database-schema)
+6. [Security & Error Handling](#security--error-handling)
+7. [FAQ](#faq)
 
-## Features
+---
 
-### Core Functionality
-- **Batch Processing**: Analyze multiple CVs simultaneously
-- **Keyword-based Analysis**: Automatic ranking based on keyword relevance
-- **Custom Weighting**: Adjust importance of different CV sections
-- **Result Export**: Save filtered CVs with ranking information
-- **Preview Functionality**: Quick view of CV contents
+## 🚀 Project Overview
 
-### User Interface
-- Intuitive Windows Forms interface
-- Drag-and-drop support for CV uploads
-- Responsive design with real-time updates
-- Dark/Light theme support
+CV Analyser is an enterprise-compliant Windows Forms application built on .NET Framework 4.8. It is designed to solve the problem of manual resume screening by automating the extraction and ranking process.
 
-### Data Management
-- Local SQL database for CV storage
-- Search and filter capabilities
-- Export functionality for results
-- Data backup and restore options
+### Core Value Proposition
+- **Accuracy**: Uses iTextSharp for high-fidelity text extraction.
+- **Speed**: Batch processes hundreds of PDFs in seconds.
+- **Maintainability**: Follows strict enterprise naming and structural governance.
 
-## Installation Guide
+---
 
-### System Requirements
-- **Operating System**: Windows 7 or later
-- **.NET Framework**: 4.7.2 or later
-- **Database**: SQL Server Express LocalDB (included with Visual Studio)
-- **RAM**: Minimum 4GB (8GB recommended)
-- **Storage**: 500MB free disk space
+## 🏛️ Architectural Principles
 
-### Step-by-Step Installation
-1. Download the latest release from the repository
-2. Run the installer (Setup.exe) as administrator
-3. Follow the installation wizard instructions
-4. Complete the initial setup wizard
-5. Launch the application
+The project adheres to several key engineering standards:
 
-### First-Time Setup
-1. Configure database connection (if not using default LocalDB)
-2. Set up user account and preferences
-3. Import initial CVs for analysis
+- **Layered Monolith**: Strict separation between UI (`frontend/`) and logic (`backend/`).
+- **Atomic Design**: Shared UI logic extracted into "atoms" (`frontend/atoms/`).
+- **Strict Naming Governance**:
+    - `C_Snake_Case`: Classes
+    - `F_Snake_Case`: Functions
+    - `p_snake_case`: Parameters
+    - `SNAKE_CASE`: Constants
+- **Region Management**: Every file contains structured regions (HEADER, LIBRARIES, CLASSES, etc.).
 
-## User Guide
+---
 
-### Getting Started
-1. **Launch the Application**
-   - Double-click the CV Analyser desktop shortcut
-   - Or run `CV_Analyser.exe` from the installation directory
+## ⚙️ Backend Deep Dive
 
-2. **User Authentication**
-   - Log in with your credentials
-   - First-time users should register a new account
+### Core Module (`backend/core/`)
+- `app.cs`: Centralized error handling, browser launch, and application constants.
+- `check.cs`: Domain-specific validation logic (Email, Phone, Input patterns).
+- `mail.cs`: SMTP wrapper for sending verification codes.
 
-### Basic Operations
+### Resume Module (`backend/resume/`)
+- `resume.cs`: The "Brain". Handles PDF parsing, keyword normalization, and scoring algorithms.
+- `query_resume.cs`: Data access layer for resume-specific SQL operations.
 
-#### Adding CVs
-1. Click "Add CVs" button or drag and drop PDF files
-2. Select the source directory containing CVs
-3. The system will automatically process and index the files
+### Auth Module (`backend/auth/`)
+- `query_account.cs`: Manages user sessions, registration, and credentials.
 
-#### Analyzing CVs
-1. Enter relevant keywords in the search field
-2. Adjust analysis parameters (threshold, weights)
-3. Click "Analyze" to start the process
-4. View results in the main grid
+---
 
-#### Managing Results
-- Sort by any column
-- Filter by score, date, or other criteria
-- Preview CVs directly in the application
-- Export results to Excel or PDF
+## 🎨 Frontend Design System
 
-## Technical Documentation
+### Pages (`frontend/pages/`)
+Each page (WinForm) is a standalone container for a specific feature set:
+- **Analyser**: The primary workspace.
+- **Entry**: Gateway for login and registration.
+- **Account/Password**: Support modules for identity management.
 
-### Architecture
-```
-CV Analyser Architecture:
-├── Presentation Layer (Windows Forms)
-│   ├── Forms
-│   ├── User Controls
-│   └── View Models
-├── Business Logic Layer
-│   ├── Services
-│   ├── Models
-│   └── Utilities
-└── Data Access Layer
-    ├── Repositories
-    ├── Entities
-    └── Database Context
-```
+### Atoms (`frontend/atoms/`)
+Shared UI logic that isn't a full component. Example: `C_Ui_Helper.F_Toggle_Eye()` which handles password visibility globally.
 
-### Key Components
-- **PDF Parser**: Extracts text from PDF documents
-- **Text Analyzer**: Processes and tokenizes text
-- **Scoring Engine**: Calculates relevance scores
-- **Database Manager**: Handles data persistence
-- **UI Controller**: Manages user interactions
+---
 
-## Database Schema
+## 🗄️ Database Schema
 
-### Main Tables
-- **Users**: User accounts and authentication
-- **Resumes**: CV information and metadata
-- **Keywords**: Search terms and their weights
-- **Analyses**: Analysis results and history
+The system uses **SQL Server LocalDB** with the following primary entities:
 
-### Relationships
-- One-to-Many: User -> Resumes
-- Many-to-Many: Resumes <-> Keywords
-- One-to-Many: User -> Analyses
+### `Accounts` Table
+- `Username` (PK)
+- `Email`
+- `Phone`
+- `Password` (Currently plaintext - see Roadmap)
 
-## API Reference
+### `Resumes` Table
+- `ID` (PK)
+- `FileName`
+- `FilePath`
+- `Score`
+- `Status`
 
-### Public Methods
+---
 
-#### ResumeService
-- `List<Resume> AnalyzeResumes(string directoryPath, List<string> keywords)`
-- `double CalculateScore(Resume resume, List<string> keywords)`
-- `void ExportResults(List<Resume> results, string outputPath)`
+## 🔒 Security & Error Handling
 
-#### DatabaseService
-- `bool Connect(string connectionString)`
-- `List<Resume> GetResumes(int userId)`
-- `bool SaveAnalysis(AnalysisResult result)`
+### Error Boundaries
+All external I/O (Database, File System, Network) is wrapped in `try-catch` blocks that pipe errors to `C_App.F_Log_Error()`.
 
-## Troubleshooting
+### Global Constants
+Configuration is pulled from `App.config` but exposed through `C_Constants` to ensure type safety and centralized modification.
 
-### Common Issues
+---
 
-#### PDF Processing Errors
-- **Issue**: Unable to read PDF files
-  - **Solution**: Ensure PDFs are not password protected
-  - **Solution**: Update iTextSharp to the latest version
+## ❓ FAQ
 
-#### Database Connection Issues
-- **Issue**: Cannot connect to database
-  - **Solution**: Verify SQL Server service is running
-  - **Solution**: Check connection string in App.config
+### Q: Why .NET Framework 4.8 instead of .NET 8?
+A: The project was originally built on .NET Framework. While we have a [Refactor Roadmap](docs/refactor_roadmap.md) to migrate to .NET 8, 4.8 provides excellent stability for Windows desktop environments.
 
-### Error Codes
-| Code | Description | Resolution |
-|------|-------------|------------|
-| 1001 | PDF Read Error | Check file format and permissions |
-| 2001 | Database Connection Failed | Verify database server status |
-| 3001 | Authentication Failed | Check username and password |
+### Q: Where are the logs stored?
+A: Logs are stored in a `/logs` folder relative to the executable path, organized by date.
 
-## Frequently Asked Questions
+---
 
-### General
-**Q: What file formats are supported?**
-A: Currently, only PDF format is supported for CVs.
-
-**Q: Is there a limit to the number of CVs I can analyze?**
-A: No hard limit, but performance may degrade with very large numbers of CVs.
-
-### Technical
-**Q: How is the relevance score calculated?**
-A: The score is based on keyword frequency, document length, and term importance.
-
-**Q: Can I customize the scoring algorithm?**
-A: Yes, you can adjust weights in the configuration file.
-
-## Contributing
-
-### How to Contribute
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-### Code Style
-- Follow C# coding conventions
-- Use meaningful variable and method names
-- Include XML documentation for public members
-- Write unit tests for new features
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Support
-
-For support, please open an issue in the GitHub repository or contact the development team at info.beydahsaglam@gmail.com.
+## 🔗 Useful Links
+- [Contribution Guide](CONTRIBUTING.md)
